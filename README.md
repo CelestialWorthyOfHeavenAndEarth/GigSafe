@@ -201,6 +201,14 @@ So we use a **three-tier response system**, not a binary approve/reject:
 
 ---
 
+* **Platform Justification (Flutter):** We chose a native Flutter mobile app over a web platform because our users—gig workers operating on budget Android devices—live on their phones, not laptops. A web browser is simply not how Rajan accesses his daily tools. Additionally, Flutter allows us to ship the complex Insurer Admin Dashboard as a web app from the exact same codebase, delivering both the worker and admin experiences seamlessly.
+
+* **Phase 1 Minimal Prototype:** We have designed four core screens to define our minimal scope and establish the exact interaction model for our Phase 2 development:
+    * **Worker Home Dashboard:** Displays Rajan's active coverage, real-time zone status, and his weekly premium tracker.
+    * **Disruption Alert & Payout:** Showcases the real-time weather anomaly detection and the automated payout timeline.
+    * **Premium Breakdown:** Provides a fully transparent view of his dynamic pricing factors (e.g., base rate, monsoon risk, and history discounts).
+    * **Partner Onboarding Flow:** A zero-friction, one-click policy setup tailored specifically for gig workers.
+
 ## Tech Stack
 
 **Mobile App:** Flutter (Android primary, Web for admin dashboard — same codebase)
