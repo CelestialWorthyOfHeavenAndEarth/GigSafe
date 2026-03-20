@@ -4,6 +4,9 @@
 
 ---
 
+## 🎥 Pitch & Prototype Video
+**Watch our Phase 1 Demo:** [GigSafe - 2 Minute Pitch](https://youtu.be/_UDa3ZAweVs)
+
 ## The Problem We're Actually Solving
 
 Picture this — it's a Tuesday evening, peak delivery hours. Rajan, a Zepto delivery partner in Hyderabad, is ready to work his usual shift. Then the sky opens up. Heavy rain, flooded streets, zero deliveries possible. He sits at home watching his earnings for the day disappear.
