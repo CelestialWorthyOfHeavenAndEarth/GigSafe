@@ -3,7 +3,7 @@ import '../../shared/models/models.dart';
 
 class ApiService {
   late final Dio _dio;
-  static const String _baseUrl = 'https://gigsafe-backend.onrender.com'; // Target Render URL
+  static const String _baseUrl = 'https://gigsafe.onrender.com'; // Target Render URL
 
   ApiService() {
     _dio = Dio(BaseOptions(
