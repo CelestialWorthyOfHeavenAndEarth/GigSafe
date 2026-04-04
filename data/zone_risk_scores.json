@@ -1,0 +1,122 @@
+[
+  {
+    "pincode": "500032",
+    "city": "Hyderabad",
+    "area": "Kukatpally",
+    "flood_risk": 0.45,
+    "heat_risk": 0.60,
+    "aqi_risk": 0.50,
+    "composite_score": 0.52,
+    "latitude": 17.4947,
+    "longitude": 78.3996,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500081",
+    "city": "Hyderabad",
+    "area": "Kondapur",
+    "flood_risk": 0.35,
+    "heat_risk": 0.55,
+    "aqi_risk": 0.45,
+    "composite_score": 0.45,
+    "latitude": 17.4577,
+    "longitude": 78.3531,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500084",
+    "city": "Hyderabad",
+    "area": "Miyapur",
+    "flood_risk": 0.50,
+    "heat_risk": 0.58,
+    "aqi_risk": 0.48,
+    "composite_score": 0.52,
+    "latitude": 17.4969,
+    "longitude": 78.3548,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500034",
+    "city": "Hyderabad",
+    "area": "Secunderabad",
+    "flood_risk": 0.30,
+    "heat_risk": 0.65,
+    "aqi_risk": 0.55,
+    "composite_score": 0.50,
+    "latitude": 17.4399,
+    "longitude": 78.4983,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500038",
+    "city": "Hyderabad",
+    "area": "Jubilee Hills",
+    "flood_risk": 0.20,
+    "heat_risk": 0.50,
+    "aqi_risk": 0.35,
+    "composite_score": 0.35,
+    "latitude": 17.4325,
+    "longitude": 78.4073,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500072",
+    "city": "Hyderabad",
+    "area": "Madhapur",
+    "flood_risk": 0.40,
+    "heat_risk": 0.55,
+    "aqi_risk": 0.42,
+    "composite_score": 0.46,
+    "latitude": 17.4486,
+    "longitude": 78.3908,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500090",
+    "city": "Hyderabad",
+    "area": "Gachibowli",
+    "flood_risk": 0.55,
+    "heat_risk": 0.52,
+    "aqi_risk": 0.38,
+    "composite_score": 0.48,
+    "latitude": 17.4401,
+    "longitude": 78.3489,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500008",
+    "city": "Hyderabad",
+    "area": "Banjara Hills",
+    "flood_risk": 0.25,
+    "heat_risk": 0.48,
+    "aqi_risk": 0.40,
+    "composite_score": 0.38,
+    "latitude": 17.4138,
+    "longitude": 78.4488,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500018",
+    "city": "Hyderabad",
+    "area": "Ameerpet",
+    "flood_risk": 0.60,
+    "heat_risk": 0.62,
+    "aqi_risk": 0.58,
+    "composite_score": 0.60,
+    "latitude": 17.4375,
+    "longitude": 78.4482,
+    "last_updated": "2026-03-01T00:00:00Z"
+  },
+  {
+    "pincode": "500074",
+    "city": "Hyderabad",
+    "area": "Manikonda",
+    "flood_risk": 0.65,
+    "heat_risk": 0.57,
+    "aqi_risk": 0.44,
+    "composite_score": 0.55,
+    "latitude": 17.4062,
+    "longitude": 78.3875,
+    "last_updated": "2026-03-01T00:00:00Z"
+  }
+]

@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: Check if user is accessing their own data
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Helper: Check if user has admin claim
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    // Workers: read/write only own document
+    match /workers/{uid} {
+      allow read, write: if isOwner(uid);
+      allow read, write: if isAdmin();
+    }
+
+    // Policies: worker can read own, admin can read/write all
+    match /policies/{policyId} {
+      allow read: if isAuthenticated() && resource.data.worker_uid == request.auth.uid;
+      allow write: if isAdmin();
+      allow create: if isAuthenticated() && request.resource.data.worker_uid == request.auth.uid;
+    }
+
+    // Disruption events: all authenticated users can read
+    match /disruption_events/{eventId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Claims: worker can read own, admin can read/write all
+    match /claims/{claimId} {
+      allow read: if isAuthenticated() && resource.data.worker_uid == request.auth.uid;
+      allow read, write: if isAdmin();
+    }
+
+    // Zone risk scores: publicly readable
+    match /zone_risk_scores/{pincode} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Worker earnings history: worker can read/write own
+    match /worker_earnings_history/{uid}/weeks/{weekId} {
+      allow read, write: if isOwner(uid);
+      allow read, write: if isAdmin();
+    }
+
+    // Admin alerts: admin only
+    match /admin_alerts/{alertId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
