@@ -4,212 +4,382 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GigSafe API Demo</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
                     colors: {
-                        brand: '#00C853',
-                        dark: '#1B2838',
-                        card: '#253447',
+                        brand: '#00C853',        // primaryGreen
+                        dark: '#1B2838',         // primaryDark
+                        accentOrange: '#FF6D00', // accentOrange
+                        accentBlue: '#2979FF',   // accentBlue
+                        surface: '#1E2A3A',      // surfaceDark
+                        card: '#253447',         // cardDark
+                        glass: 'rgba(37, 52, 71, 0.4)',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        body { background-color: #1B2838; color: #FFFFFF; font-family: 'Inter', sans-serif; }
-        .tab-btn.active { border-bottom: 2px solid #00C853; color: #00C853; font-weight: 600; }
-        .hidden-content { display: none; }
+        body { 
+            background-color: #1B2838; 
+            color: #FFFFFF;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 200, 83, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(41, 121, 255, 0.08), transparent 25%);
+        }
+        
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(37, 52, 71, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-input {
+            background: rgba(30, 42, 58, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            border-color: #00C853;
+            box-shadow: 0 0 15px rgba(0, 200, 83, 0.2);
+            background: rgba(30, 42, 58, 0.9);
+        }
+
+        .btn-glow {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 200, 83, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active { 
+            color: #00C853; 
+            font-weight: 600; 
+        }
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 0; width: 0%; height: 2px;
+            background-color: #00C853;
+            transition: width 0.3s ease;
+        }
+        .tab-btn.active::after {
+            width: 100%;
+            box-shadow: 0 -2px 10px rgba(0, 200, 83, 0.5);
+        }
+
+        .hidden-content { display: none; opacity: 0; }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col font-sans selection:bg-brand selection:text-black relative">
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-brand/10 rounded-full mix-blend-screen filter blur-[100px] animate-pulse-slow pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accentBlue/10 rounded-full mix-blend-screen filter blur-[100px] animate-pulse-slow pointer-events-none" style="animation-delay: 1.5s;"></div>
 
     <!-- Header -->
-    <header class="bg-card shadow-lg p-6 flex justify-between items-center border-b border-gray-800">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-gradient-to-br from-brand to-blue-500 rounded-lg flex items-center justify-center shadow-lg shadow-brand/20">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+    <header class="glass-card sticky top-0 z-50 px-8 py-5 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-4">
+            <!-- App Icon -->
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand to-teal-600 flex items-center justify-center shadow-[0_0_20px_rgba(0,200,83,0.3)] animate-float">
+                <svg class="w-7 h-7 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight">GigSafe <span class="text-gray-400 font-normal">API Demo</span></h1>
+            <div>
+                <h1 class="text-3xl font-display font-extrabold tracking-tight text-white flex items-center gap-2">
+                    GigSafe
+                    <span class="text-sm font-medium px-3 py-1 rounded-full bg-brand/10 text-brand border border-brand/20 mt-1">Admin Dashboard</span>
+                </h1>
+            </div>
         </div>
-        <div class="text-sm text-gray-400 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
-            Connected to localhost:8000
+        <div class="flex items-center gap-3 backdrop-blur-md bg-black/20 px-4 py-2 rounded-full border border-white/5">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-brand shadow-[0_0_10px_#00C853]"></span>
+            </span>
+            <span id="api-status" class="text-sm font-medium text-gray-300 font-mono tracking-wide">Connecting...</span>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto p-6 flex flex-col">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 flex flex-col relative z-10">
         
         <!-- Tabs -->
-        <div class="flex border-b border-gray-800 mb-8 gap-8">
-            <button onclick="switchTab('premium')" id="tab-premium" class="tab-btn active pb-4 text-gray-400 hover:text-white transition-colors">Premium Calculator</button>
-            <button onclick="switchTab('trigger')" id="tab-trigger" class="tab-btn pb-4 text-gray-400 hover:text-white transition-colors">Trigger Simulator</button>
-            <button onclick="switchTab('claim')" id="tab-claim" class="tab-btn pb-4 text-gray-400 hover:text-white transition-colors">Claim Processor</button>
+        <div class="flex mb-10 gap-8 border-b border-white/10 px-2">
+            <button onclick="switchTab('premium')" id="tab-premium" class="tab-btn active pb-4 text-gray-400 hover:text-white font-display text-lg tracking-wide">Premium Engine</button>
+            <button onclick="switchTab('trigger')" id="tab-trigger" class="tab-btn pb-4 text-gray-400 hover:text-white font-display text-lg tracking-wide">Weather Fusion</button>
+            <button onclick="switchTab('claim')" id="tab-claim" class="tab-btn pb-4 text-gray-400 hover:text-white font-display text-lg tracking-wide">Fraud Analysis</button>
         </div>
 
         <!-- Premium Tab -->
-        <div id="content-premium" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div class="bg-card rounded-2xl p-6 border border-gray-800">
-                <h2 class="text-xl font-semibold mb-6">Input Parameters</h2>
-                <form id="premiumForm" class="space-y-5" onsubmit="event.preventDefault(); fetchPremium();">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Pincode (Hyderabad)</label>
-                        <select id="p_pincode" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
-                            <option value="500032">500032 (Kukatpally)</option>
-                            <option value="500081">500081 (Kondapur)</option>
-                            <option value="500084">500084 (Miyapur)</option>
-                        </select>
+        <div id="content-premium" class="fade-in grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Panel -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-8">
+                <h2 class="text-2xl font-display font-bold mb-2 flex items-center gap-3">
+                    <div class="p-2 bg-brand/10 rounded-lg text-brand"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg></div>
+                    Premium Parameters
+                </h2>
+                <p class="text-gray-400 text-sm mb-8">Calculate dynamic premium using the Random Forest ML model.</p>
+                
+                <form id="premiumForm" class="space-y-6" onsubmit="event.preventDefault(); fetchPremium();">
+                    <div class="space-y-4">
+                        <div class="group">
+                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-brand transition-colors">Target Zone (Pincode)</label>
+                            <select id="p_pincode" class="w-full glass-input rounded-xl p-4 text-white appearance-none cursor-pointer">
+                                <option value="500032" class="bg-card text-white">500032 (Kukatpally - High Flood Risk)</option>
+                                <option value="500081" class="bg-card text-white">500081 (Kondapur - Low Risk)</option>
+                                <option value="500084" class="bg-card text-white">500084 (Miyapur - Moderate Risk)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="group">
+                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-brand transition-colors">Q-Commerce Platform</label>
+                            <select id="p_platform" class="w-full glass-input rounded-xl p-4 text-white appearance-none cursor-pointer">
+                                <option value="zepto" class="bg-card text-white">Zepto (10-min delivery)</option>
+                                <option value="blinkit" class="bg-card text-white">Blinkit</option>
+                                <option value="swiggy_instamart" class="bg-card text-white">Swiggy Instamart</option>
+                            </select>
+                        </div>
+
+                        <div class="group">
+                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-brand transition-colors">Coverage Tier Selected</label>
+                            <select id="p_tier" class="w-full glass-input rounded-xl p-4 text-white appearance-none cursor-pointer">
+                                <option value="basic" class="bg-card text-white">Basic (₹400/wk coverage)</option>
+                                <option value="standard" selected class="bg-card text-white">Standard (₹700/wk coverage)</option>
+                                <option value="premium" class="bg-card text-white">Premium (₹1000/wk coverage)</option>
+                            </select>
+                        </div>
+
+                        <div class="group">
+                            <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-brand transition-colors">Consecutive Claim-Free Weeks</label>
+                            <input type="number" id="p_claims" value="4" min="0" class="w-full glass-input rounded-xl p-4 text-white outline-none">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Platform</label>
-                        <select id="p_platform" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
-                            <option value="zepto">Zepto</option>
-                            <option value="blinkit">Blinkit</option>
-                            <option value="swiggy_instamart">Swiggy Instamart</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Coverage Tier</label>
-                        <select id="p_tier" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
-                            <option value="basic">Basic (₹400/wk)</option>
-                            <option value="standard" selected>Standard (₹700/wk)</option>
-                            <option value="premium">Premium (₹1000/wk)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Weeks without claim</label>
-                        <input type="number" id="p_claims" value="4" min="0" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
-                    </div>
-                    <button type="submit" class="w-full bg-brand text-black font-semibold py-3 rounded-lg hover:bg-brand/90 transition-colors mt-4">
-                        Calculate Premium
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-brand to-[#00E676] text-black font-bold text-lg py-4 rounded-xl btn-glow mt-8 flex items-center justify-center gap-2">
+                        Execute ML Calculation
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     </button>
                 </form>
             </div>
             
-            <div class="bg-card rounded-2xl p-6 border border-gray-800 flex flex-col">
-                <h2 class="text-xl font-semibold mb-6 flex items-center justify-between">
-                    Results & SHAP Explainability
-                    <span id="p_loading" class="hidden text-brand text-sm animate-pulse">Calculating...</span>
-                </h2>
+            <!-- Right Panel (Results) -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-8 flex flex-col relative overflow-hidden">
+                <!-- Background Decoration -->
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between mb-8 relative z-10">
+                    <h2 class="text-2xl font-display font-bold">Calculation Output & SHAP Analysis</h2>
+                    <span id="p_loading" class="hidden px-4 py-1.5 rounded-full bg-brand/10 text-brand text-sm font-semibold animate-pulse border border-brand/20">Processing...</span>
+                </div>
                 
-                <div id="p_result" class="hidden flex-1 flex flex-col">
-                    <div class="bg-dark rounded-xl p-6 border border-brand/30 flex items-center justify-between mb-6">
-                        <div>
-                            <p class="text-gray-400 text-sm">Weekly Premium</p>
-                            <p class="text-4xl font-bold text-white mt-1">₹<span id="res_total">0</span></p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-gray-400 text-sm">Coverage</p>
-                            <p class="text-xl font-semibold text-brand mt-1">₹<span id="res_cov">0</span></p>
+                <div id="p_result" class="hidden flex-1 flex flex-col relative z-10 fade-in">
+                    <!-- Hero Price Block -->
+                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand/20 to-transparent border border-brand/30 p-8 mb-8 backdrop-blur-md">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-brand/10 rounded-full blur-xl transform translate-x-1/2 -translate-y-1/2"></div>
+                        <div class="flex items-end justify-between relative z-10">
+                            <div>
+                                <p class="text-brand font-semibold text-sm uppercase tracking-wider mb-2">Final Weekly Premium</p>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-6xl font-display font-extrabold text-white">₹<span id="res_total">0</span></span>
+                                    <span class="text-gray-400 font-medium text-lg">/ week</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-400 text-sm uppercase tracking-wider mb-2">Coverage Active</p>
+                                <p class="text-2xl font-bold text-white">₹<span id="res_cov">0</span></p>
+                            </div>
                         </div>
                     </div>
                     
-                    <h3 class="text-sm font-medium text-gray-400 mb-4 uppercase tracking-wider">AI Transparency (SHAP)</h3>
-                    <div id="shap_container" class="space-y-4 flex-1 overflow-y-auto">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-accentBlue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        SHAP Factor Impact
+                    </h3>
+                    <div id="shap_container" class="space-y-4 flex-1 overflow-y-auto pr-2 pb-4">
                         <!-- SHAP items injected here -->
                     </div>
                 </div>
 
+                <!-- Empty State -->
                 <div id="p_empty" class="flex-1 flex flex-col items-center justify-center text-gray-500 pb-10">
-                    <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                    <p>Enter parameters to calculate</p>
+                    <div class="w-24 h-24 mb-6 rounded-full bg-white/5 flex items-center justify-center shadow-inner">
+                        <svg class="w-10 h-10 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <p class="text-lg font-medium">Awaiting parameters</p>
+                    <p class="text-sm opacity-60 mt-2">Initialize the ML model to see AI explainability.</p>
                 </div>
             </div>
         </div>
 
         <!-- Trigger Tab -->
-        <div id="content-trigger" class="hidden-content grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div class="bg-card rounded-2xl p-6 border border-gray-800">
-                <h2 class="text-xl font-semibold mb-6">Trigger Event Simulator</h2>
-                <p class="text-sm text-gray-400 mb-6">Simulates our 3-API weather fusion logic. If injected data breaches parameters, a disruption is declared.</p>
+        <div id="content-trigger" class="hidden-content fade-in grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left panel -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-8">
+                <h2 class="text-2xl font-display font-bold mb-2 flex items-center gap-3">
+                    <div class="p-2 bg-accentBlue/10 rounded-lg text-accentBlue"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg></div>
+                    Weather Fusion Injector
+                </h2>
+                <p class="text-gray-400 text-sm mb-8 font-serif leading-relaxed">Simulate API responses crossing our "2-of-3" Consensus Threshold to trigger parametric payout.</p>
                 
-                <form id="triggerForm" class="space-y-5" onsubmit="event.preventDefault(); checkTrigger();">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Target Pincode</label>
-                        <select id="t_pincode" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
-                            <option value="500032">500032 (Kukatpally)</option>
-                            <option value="500081">500081 (Kondapur)</option>
+                <form id="triggerForm" class="space-y-6" onsubmit="event.preventDefault(); checkTrigger();">
+                    <div class="group">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-accentBlue transition-colors">Target Analysis Pincode</label>
+                        <select id="t_pincode" class="w-full glass-input rounded-xl p-4 text-white appearance-none cursor-pointer">
+                            <option value="500032" class="bg-card text-white">500032 (Simulate Heavy Rain Event)</option>
+                            <option value="500081" class="bg-card text-white">500081 (Clear Weather)</option>
                         </select>
                     </div>
                     
-                    <button type="submit" class="w-full bg-brand text-black font-semibold py-3 rounded-lg hover:bg-brand/90 transition-colors mt-4">
-                        Check Weather & Evaluate
+                    <button type="submit" class="w-full bg-gradient-to-r from-accentBlue to-blue-400 text-white font-bold text-lg py-4 rounded-xl hover:shadow-[0_0_20px_rgba(41,121,255,0.4)] transition-all duration-300 mt-8 flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Execute Consensus Engine
                     </button>
                 </form>
             </div>
 
-            <div class="bg-card rounded-2xl p-6 border border-gray-800 flex flex-col">
-                <h2 class="text-xl font-semibold mb-6 flex items-center justify-between">
-                    Consensus Decision Matrix
-                    <span id="t_loading" class="hidden text-brand text-sm animate-pulse">Checking fusion APIs...</span>
-                </h2>
+            <!-- Right panel -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-8 flex flex-col relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-accentBlue/5 rounded-full blur-3xl pointer-events-none"></div>
 
-                <div id="t_result" class="hidden space-y-6"></div>
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-display font-bold">2-of-3 Decision Matrix</h2>
+                    <span id="t_loading" class="hidden px-4 py-1.5 rounded-full bg-accentBlue/10 text-accentBlue text-sm font-semibold animate-pulse border border-accentBlue/20">Polling Oracles...</span>
+                </div>
+
+                <div id="t_result" class="hidden fade-in space-y-6"></div>
+
                 <div id="t_empty" class="flex-1 flex flex-col items-center justify-center text-gray-500 pb-10">
-                    <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <p>Run check to visualize decision matrix</p>
+                    <div class="w-24 h-24 mb-6 rounded-full bg-white/5 flex items-center justify-center shadow-inner">
+                        <svg class="w-10 h-10 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <p class="text-lg font-medium">Awaiting Execution</p>
+                    <p class="text-sm opacity-60 mt-2">Trigger logic evaluates OpenWeather, IMD, and AQI APIs simultaneously.</p>
                 </div>
             </div>
         </div>
 
         <!-- Claim Tab -->
-        <div id="content-claim" class="hidden-content grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8">
-            <div class="bg-card rounded-2xl p-6 border border-gray-800">
-                <h2 class="text-xl font-semibold mb-6">Fraud Processing</h2>
-                <p class="text-sm text-gray-400 mb-6">Executes 5-signal rule engine on a mock disruption event and worker claim.</p>
+        <div id="content-claim" class="hidden-content fade-in grid grid-cols-1 lg:col-span-12 xl:grid-cols-[1fr_2fr] gap-8">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-2xl font-display font-bold mb-2 flex items-center gap-3">
+                    <div class="p-2 bg-accentOrange/10 rounded-lg text-accentOrange"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+                    Fraud Processor
+                </h2>
+                <p class="text-gray-400 text-sm mb-8">Execute our ML fraud-scoring engine against a claim submission.</p>
                 
-                <form id="claimForm" class="space-y-5" onsubmit="event.preventDefault(); processClaim();">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Worker UID</label>
-                        <input type="text" id="c_worker" value="worker_123" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
+                <form id="claimForm" class="space-y-6" onsubmit="event.preventDefault(); processClaim();">
+                    <div class="group">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-accentOrange transition-colors">Target Worker UID</label>
+                        <input type="text" id="c_worker" value="worker_123" class="w-full glass-input rounded-xl p-4 text-white outline-none">
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Event ID</label>
-                        <input type="text" id="c_event" value="evt_987654321" class="w-full bg-dark border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-brand">
+                    <div class="group">
+                        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 group-focus-within:text-accentOrange transition-colors">Disruption Event ID</label>
+                        <input type="text" id="c_event" value="evt_987654321" class="w-full glass-input rounded-xl p-4 text-white outline-none">
                     </div>
-                    <button type="submit" class="w-full bg-brand text-black font-semibold py-3 rounded-lg hover:bg-brand/90 transition-colors mt-4">
-                        Process Claim & Score Fraud
+                    <button type="submit" class="w-full bg-gradient-to-r from-accentOrange to-orange-400 text-white font-bold text-lg py-4 rounded-xl hover:shadow-[0_0_20px_rgba(255,109,0,0.4)] transition-all duration-300 mt-8 flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+                        Compute Risk Score
                     </button>
                 </form>
             </div>
 
-            <div class="bg-card rounded-2xl p-6 border border-gray-800 flex flex-col">
-                <h2 class="text-xl font-semibold mb-6 flex items-center justify-between">
-                    Fraud Decision Matrix
-                    <span id="c_loading" class="hidden text-brand text-sm animate-pulse">Analyzing...</span>
-                </h2>
+            <div class="glass-card rounded-3xl p-8 flex flex-col relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-accentOrange/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-display font-bold">Risk Assessment matrix</h2>
+                    <span id="c_loading" class="hidden px-4 py-1.5 rounded-full bg-accentOrange/10 text-accentOrange text-sm font-semibold animate-pulse border border-accentOrange/20">Analyzing Behavior...</span>
+                </div>
                 
-                <div id="c_result" class="hidden flex-col h-full space-y-6">
-                    <div id="c_decision_banner" class="rounded-xl p-4 border flex justify-between items-center bg-dark">
+                <div id="c_result" class="hidden fade-in flex-col h-full">
+                    <!-- Status Banner -->
+                    <div id="c_decision_banner" class="rounded-2xl p-6 border mb-8 flex justify-between items-center bg-black/30 backdrop-blur-md shadow-lg">
                         <div>
-                            <p class="text-gray-400 text-sm mb-1">Final Decision</p>
-                            <p id="c_status" class="text-2xl font-bold uppercase tracking-wide"></p>
+                            <p class="uppercase tracking-widest text-xs font-semibold mb-2 opacity-80">Final Verdict</p>
+                            <p id="c_status" class="text-3xl font-display font-extrabold uppercase tracking-wide"></p>
                         </div>
                         <div class="text-right">
-                            <p class="text-gray-400 text-sm mb-1">Total Risk Score</p>
-                            <p id="c_score" class="text-2xl font-mono text-white"></p>
+                            <p class="uppercase tracking-widest text-xs font-semibold mb-2 opacity-80">Aggregate Score</p>
+                            <p class="text-3xl font-mono font-bold"><span id="c_score"></span><span class="text-sm opacity-50 font-sans">/10</span></p>
                         </div>
                     </div>
-                    <div class="flex-1 bg-dark rounded-xl p-4 border border-gray-700">
+                    
+                    <h3 class="text-sm font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-accentOrange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Anomaly Signal Strength
+                    </h3>
+                    
+                    <div class="flex-1 bg-black/20 rounded-2xl p-6 border border-white/5 shadow-inner min-h-[300px]">
                         <canvas id="fraudChart"></canvas>
                     </div>
                 </div>
 
                 <div id="c_empty" class="flex-1 flex flex-col items-center justify-center text-gray-500 pb-10">
-                    <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                    <p>Process a claim to see analysis</p>
+                    <div class="w-24 h-24 mb-6 rounded-full bg-white/5 flex items-center justify-center shadow-inner">
+                        <svg class="w-10 h-10 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </div>
+                    <p class="text-lg font-medium">Engine Idle</p>
+                    <p class="text-sm opacity-60 mt-2">Submit a claim to generate the fraud signal graph.</p>
                 </div>
             </div>
         </div>
     </main>
 
     <script>
+        // Connect to EXACT URL required by user
         const API_BASE = 'https://gigsafe.onrender.com';
+        
+        // Dynamic Status Hook Update
+        document.getElementById("api-status").innerText = API_BASE;
+        
         let fraudChartInstance = null;
 
         function switchTab(tabId) {
@@ -225,6 +395,7 @@
             document.getElementById('p_loading').classList.remove('hidden');
             document.getElementById('p_empty').classList.add('hidden');
             document.getElementById('p_result').classList.add('hidden');
+            document.getElementById('p_result').classList.remove('fade-in');
 
             const payload = {
                 worker_uid: "dev_demo_user",
@@ -248,27 +419,44 @@
                 const shapContainer = document.getElementById('shap_container');
                 shapContainer.innerHTML = '';
                 
-                Object.entries(data.shap_explanations.en).forEach(([key, desc]) => {
+                Object.entries(data.shap_explanations.en).forEach(([key, desc], index) => {
                     const breakdownKey = key.replace('_desc', '');
                     let val = data.premium_breakdown[breakdownKey];
                     if (val === undefined) val = "";
                     else val = (typeof val === 'number') ? `${val.toFixed(2)}x` : val;
                     if(breakdownKey === 'base_rate') val = "₹" + data.premium_breakdown[breakdownKey];
 
+                    // Determine color based on impact
+                    let dotColor = 'bg-brand';
+                    let badgeCol = 'bg-brand/10 text-brand border-brand/20';
+                    if (data.premium_breakdown[breakdownKey] > 1.05 && typeof data.premium_breakdown[breakdownKey] === 'number') {
+                        dotColor = 'bg-accentOrange';
+                        badgeCol = 'bg-accentOrange/10 text-accentOrange border-accentOrange/20';
+                    } else if (data.premium_breakdown[breakdownKey] < 0.95 && typeof data.premium_breakdown[breakdownKey] === 'number') {
+                        dotColor = 'bg-[#00E676]';
+                        badgeCol = 'bg-[#00E676]/10 text-[#00E676] border-[#00E676]/20';
+                    }
+
                     shapContainer.innerHTML += `
-                        <div class="flex items-start gap-4 p-3 rounded-lg bg-dark border border-gray-700 hover:border-brand/50 transition-colors">
-                            <div class="mt-1"><span class="w-2 h-2 rounded-full bg-brand inline-block"></span></div>
+                        <div class="flex items-start gap-4 p-4 rounded-xl bg-black/20 border border-white/5 hover:border-brand/40 transition-all duration-300 transform hover:translate-x-1" style="animation: fadeIn 0.4s ease forwards ${index * 0.1}s; opacity: 0;">
+                            <div class="mt-1.5"><span class="w-2.5 h-2.5 rounded-full ${dotColor} inline-block shadow-[0_0_8px_currentColor]"></span></div>
                             <div class="flex-1">
-                                <p class="text-sm font-medium text-white">${formatKey(breakdownKey)} <span class="text-brand ml-2 bg-brand/10 px-2 py-0.5 rounded text-xs">${val}</span></p>
-                                <p class="text-xs text-gray-400 mt-1">${desc}</p>
+                                <div class="flex justify-between items-center mb-1">
+                                    <p class="text-sm font-bold text-white tracking-wide">${formatKey(breakdownKey)}</p>
+                                    <span class="ml-2 ${badgeCol} px-2.5 py-1 rounded-md text-xs font-mono font-bold border">${val}</span>
+                                </div>
+                                <p class="text-sm text-gray-400 leading-relaxed">${desc}</p>
                             </div>
                         </div>
                     `;
                 });
 
                 document.getElementById('p_result').classList.remove('hidden');
+                // trigger reflow
+                void document.getElementById('p_result').offsetWidth;
+                document.getElementById('p_result').classList.add('fade-in');
             } catch (err) {
-                alert('API Error: Ensure FastAPI is running on port 8000.');
+                alert('API Connection Failed! Ensure the Render deployment is finished and active.');
             } finally {
                 document.getElementById('p_loading').classList.add('hidden');
             }
@@ -278,6 +466,7 @@
             document.getElementById('t_loading').classList.remove('hidden');
             document.getElementById('t_empty').classList.add('hidden');
             document.getElementById('t_result').classList.add('hidden');
+            document.getElementById('t_result').classList.remove('fade-in');
 
             const payload = { pincode: document.getElementById('t_pincode').value };
 
@@ -293,24 +482,51 @@
                 container.innerHTML = '';
                 
                 if (data.decisions.length === 0) {
-                    container.innerHTML = `<div class="p-4 bg-green-500/10 border border-green-500/40 rounded-xl text-green-400">All Clear! No disruptions detected in ${data.pincode}.</div>`;
+                    container.innerHTML = `
+                    <div class="p-6 bg-brand/10 border border-brand/30 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-brand/20 flex flex-shrink-0 items-center justify-center text-brand">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div>
+                            <h3 class="text-brand font-bold text-lg mb-1">All Clear</h3>
+                            <p class="text-gray-300 text-sm">No anomalous weather signatures detected in ${data.pincode}. Voting threshold unreached.</p>
+                        </div>
+                    </div>`;
                 } else {
                     data.decisions.forEach(d => {
-                        const statusColor = d.fired ? 'text-red-400' : 'text-blue-400';
-                        const bgCol = d.fired ? 'bg-red-500/10 border-red-500/40' : 'bg-blue-500/10 border-blue-500/40';
+                        const statusColor = d.fired ? 'text-accentOrange' : 'text-accentBlue';
+                        const bgCol = d.fired ? 'bg-accentOrange/10 border-accentOrange/30 backdrop-blur-md shadow-[0_0_30px_rgba(255,109,0,0.1)]' : 'bg-accentBlue/10 border-accentBlue/30 backdrop-blur-md';
+                        const icon = d.fired ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
                         const title = d.trigger_type.replace('_', ' ').toUpperCase();
                         
                         container.innerHTML += `
-                            <div class="p-5 border rounded-xl ${bgCol}">
-                                <div class="flex justify-between items-center mb-3">
-                                    <h3 class="font-bold border-brand text-lg ${statusColor}">${title}</h3>
-                                    <span class="px-3 py-1 rounded bg-black/40 text-xs font-mono">SEVERITY: ${d.severity}</span>
-                                </div>
-                                <p class="text-sm text-gray-300 mb-2">Sources Agreed: ${d.sources_agreed.join(', ')}</p>
-                                <p class="text-sm font-semibold ${statusColor} mb-4">Payout Fired: ${d.fired}</p>
+                            <div class="p-6 border rounded-2xl overflow-hidden relative ${bgCol}">
+                                ${d.fired ? '<div class="absolute top-0 right-0 w-32 h-32 bg-accentOrange/20 blur-xl translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"></div>' : ''}
                                 
-                                <div class="bg-black/40 p-3 rounded text-xs font-mono text-gray-400 overflow-hidden">
-                                    ${JSON.stringify(d.raw_readings, null, 2)}
+                                <div class="flex justify-between items-start mb-4 relative z-10">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-black/20 flex flex-shrink-0 items-center justify-center ${statusColor}">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${icon}</svg>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-display font-black tracking-wide text-xl ${statusColor}">${title}</h3>
+                                            <p class="text-xs font-semibold uppercase text-gray-400 mt-1">Severity: <span class="text-white bg-white/10 px-2 py-0.5 rounded ml-1">${d.severity}</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 border border-white/10">
+                                            <div class="w-2 h-2 rounded-full ${d.fired ? 'bg-accentOrange animate-ping' : 'bg-gray-500'}"></div>
+                                            <span class="text-sm font-bold ${statusColor}">FIRED: ${d.fired.toString().toUpperCase()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="relative z-10">
+                                    <p class="text-sm font-medium text-gray-300 mb-3 ml-1">Consensus Met By: <span class="text-white">${d.sources_agreed.join(' & ')}</span></p>
+                                    
+                                    <div class="bg-black/50 p-4 rounded-xl text-xs font-mono text-gray-400 overflow-x-auto border border-black/50 shadow-inner">
+                                        ${JSON.stringify(d.raw_readings, null, 2)}
+                                    </div>
                                 </div>
                             </div>
                         `;
@@ -318,8 +534,11 @@
                 }
                 
                 container.classList.remove('hidden');
+                // reflow
+                void container.offsetWidth;
+                container.classList.add('fade-in');
             } catch (err) {
-                alert('API Error: Ensure FastAPI is running on port 8000.');
+                alert('API Connection Failed! Ensure the Render deployment is finished and active.');
             } finally {
                 document.getElementById('t_loading').classList.add('hidden');
             }
@@ -329,6 +548,7 @@
             document.getElementById('c_loading').classList.remove('hidden');
             document.getElementById('c_empty').classList.add('hidden');
             document.getElementById('c_result').classList.add('hidden');
+            document.getElementById('c_result').classList.remove('fade-in');
 
             const payload = {
                 worker_uid: document.getElementById('c_worker').value,
@@ -345,25 +565,30 @@
                 const data = await res.json();
                 
                 document.getElementById('c_status').innerText = data.claim.status.replace('_', ' ');
-                document.getElementById('c_score').innerText = data.claim.fraud_score.toFixed(1) + " / 10";
+                document.getElementById('c_score').innerText = data.claim.fraud_score.toFixed(1);
                 
                 const banner = document.getElementById('c_decision_banner');
-                banner.className = 'rounded-xl p-4 border flex justify-between items-center';
+                banner.className = 'rounded-2xl p-6 border mb-8 flex justify-between items-center bg-black/30 backdrop-blur-md shadow-lg transform transition-all';
                 
                 if (data.claim.status === 'auto_approved') {
-                    banner.classList.add('bg-green-500/20', 'border-green-500/50', 'text-green-400');
+                    banner.classList.add('border-[#00E676]/50', 'text-[#00E676]');
+                    banner.style.boxShadow = '0 0 30px rgba(0, 230, 118, 0.15)';
                 } else if (data.claim.status === 'manual_review') {
-                    banner.classList.add('bg-yellow-500/20', 'border-yellow-500/50', 'text-yellow-400');
+                    banner.classList.add('border-yellow-500/50', 'text-yellow-400');
+                    banner.style.boxShadow = '0 0 30px rgba(234, 179, 8, 0.15)';
                 } else {
-                    banner.classList.add('bg-red-500/20', 'border-red-500/50', 'text-red-400');
+                    banner.classList.add('border-red-500/50', 'text-red-400');
+                    banner.style.boxShadow = '0 0 30px rgba(239, 68, 68, 0.15)';
                 }
 
                 renderChart(data.fraud_explanation.signals);
                 document.getElementById('c_result').classList.remove('hidden');
                 document.getElementById('c_result').classList.add('flex');
                 
+                void document.getElementById('c_result').offsetWidth;
+                document.getElementById('c_result').classList.add('fade-in');
             } catch (err) {
-                alert('API Error: Ensure FastAPI is running on port 8000.');
+                alert('API Connection Failed! Ensure the Render deployment is finished and active.');
             } finally {
                 document.getElementById('c_loading').classList.add('hidden');
             }
@@ -375,13 +600,20 @@
             const dataVals = [];
             let bgColors = [];
 
+            // App colors
+            const dangerColor = '#FF5252';
+            const safeColor = '#2979FF';
+
             Object.entries(signalsDict).forEach(([key, val]) => {
                 labels.push(formatKey(key));
                 dataVals.push(val);
-                bgColors.push(val > 0.5 ? 'rgba(255, 99, 132, 0.8)' : 'rgba(54, 162, 235, 0.8)');
+                bgColors.push(val > 0.6 ? dangerColor : safeColor);
             });
 
             if (fraudChartInstance) fraudChartInstance.destroy();
+
+            Chart.defaults.color = '#B0BEC5';
+            Chart.defaults.font.family = 'Inter';
 
             fraudChartInstance = new Chart(ctx, {
                 type: 'bar',
@@ -391,16 +623,51 @@
                         label: 'Signal Threat Level',
                         data: dataVals,
                         backgroundColor: bgColors,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barThickness: 30,
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, max: 2.0, grid: { color: '#374151' }, ticks: { color: '#9CA3AF' } },
-                        x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: {size: 10} } }
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
                     },
-                    plugins: { legend: { display: false } }
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 2.0, 
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false }, 
+                            ticks: { 
+                                color: '#6B7280',
+                                padding: 10,
+                                font: { weight: '500' }
+                            } 
+                        },
+                        x: { 
+                            grid: { display: false, drawBorder: false }, 
+                            ticks: { 
+                                color: '#9CA3AF', 
+                                font: { size: 11, weight: '600' },
+                                padding: 10
+                            } 
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(27, 40, 56, 0.95)',
+                            titleFont: { size: 13, family: 'Inter' },
+                            bodyFont: { size: 14, family: 'Inter', weight: 'bold' },
+                            padding: 12,
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: false
+                        }
+                    }
                 }
             });
         }
@@ -408,6 +675,9 @@
         function formatKey(key) {
             return key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
         }
+        
+        // Init 
+        switchTab('premium');
     </script>
 </body>
 </html>
