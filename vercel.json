@@ -2,7 +2,11 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/web_demo/index.html"
+      "destination": "/frontend_web/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/frontend_web/$1"
     }
   ]
 }
